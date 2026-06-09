@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Джарвис — AI Ассистент Азата</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    .slide {
+      min-height: 100vh;
+      padding: 60px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .slide-number {
+      position: absolute;
+      top: 30px;
+      right: 40px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.4);
+    }
+    
+    h1 {
+      font-size: 72px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+    
+    h2 {
+      font-size: 48px;
+      color: #00d2ff;
+      margin-bottom: 40px;
+    }
+    
+    h3 {
+      font-size: 28px;
+      color: #fff;
+      margin-bottom: 20px;
+      opacity: 0.9;
+    }
+    
+    p {
+      font-size: 24px;
+      line-height: 1.6;
+      opacity: 0.85;
+      max-width: 900px;
+    }
+    
+    .emoji {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      margin-top: 40px;
+    }
+    
+    .card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 30px;
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 60px rgba(0,210,255,0.2);
+    }
+    
+    .card h4 {
+      font-size: 22px;
+      color: #00d2ff;
+      margin-bottom: 15px;
+    }
+    
+    .card p {
+      font-size: 16px;
+      opacity: 0.7;
+    }
+    
+    .card .icon {
+      font-size: 40px;
+      margin-bottom: 15px;
+    }
+    
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    
+    .big-emoji {
+      font-size: 150px;
+      text-align: center;
+    }
+    
+    .tag {
+      display: inline-block;
+      background: rgba(0,210,255,0.2);
+      color: #00d2ff;
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 14px;
+      margin: 5px;
+    }
+    
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    
+    .skill-item {
+      background: rgba(255,255,255,0.08);
+      padding: 15px 25px;
+      border-radius: 12px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .skill-item .icon {
+      font-size: 28px;
+    }
+    
+    .skill-item span {
+      font-size: 20px;
+    }
+    
+    .agent-item {
+      background: linear-gradient(135deg, rgba(0,210,255,0.1), rgba(58,123,213,0.1));
+      padding: 20px 30px;
+      border-radius: 15px;
+      margin: 15px 0;
+      border-left: 4px solid #00d2ff;
+    }
+    
+    .agent-item h4 {
+      color: #00d2ff;
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    
+    .agent-item p {
+      font-size: 16px;
+      opacity: 0.7;
+    }
+    
+    .highlight {
+      color: #00d2ff;
+      font-weight: 600;
+    }
+    
+    .stats {
+      display: flex;
+      gap: 60px;
+      margin-top: 40px;
+    }
+    
+    .stat {
+      text-align: center;
+    }
+    
+    .stat .number {
+      font-size: 64px;
+      font-weight: 700;
+      color: #00d2ff;
+    }
+    
+    .stat .label {
+      font-size: 18px;
+      opacity: 0.7;
+      margin-top: 10px;
+    }
+    
+    .nav {
+      position: fixed;
+      right: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .nav a {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transition: all 0.3s;
+    }
+    
+    .nav a:hover, .nav a.active {
+      background: #00d2ff;
+      box-shadow: 0 0 20px #00d2ff;
+    }
+    
+    .fade-in {
+      animation: fadeIn 1s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .logo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 25px;
+      margin-top: 30px;
+    }
+    
+    .logo-item {
+      background: rgba(255,255,255,0.05);
+      padding: 25px;
+      border-radius: 15px;
+      text-align: center;
+    }
+    
+    .logo-item .icon {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    
+    .logo-item span {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Slide 1: Title -->
+<div class="slide" id="slide1">
+  <span class="slide-number">01 / 10</span>
+  <div class="big-emoji">🤖</div>
+  <h1 class="fade-in">Джарвис</h1>
+  <p class="fade-in" style="font-size: 32px; margin-top: 20px;">AI Ассистент Азата</p>
+  <p class="fade-in" style="margin-top: 30px; opacity: 0.6;">Разработчик приложений • Помощник по задачам • Финансовый консультант</p>
+</div>
+
+<!-- Slide 2: Who am I -->
+<div class="slide" id="slide2">
+  <span class="slide-number">02 / 10</span>
+  <h2>👤 Кто я?</h2>
+  <div class="two-col">
+    <div>
+      <p style="margin-bottom: 30px;">Я — <span class="highlight">Джарвис</span>, твой персональный AI ассистент, созданный для того, чтобы закрывать рутину и помогать с разработкой проектов.</p>
+      <p>Работаю в экосистеме <span class="highlight">OpenClaw</span> — это платформа для создания умных AI агентов с навыками и инструментами.</p>
+    </div>
+    <div style="text-align: center;">
+      <div class="emoji">🎯</div>
+      <p style="font-size: 20px; opacity: 0.8;">Моя миссия — освободить тебя от рутины и дать время на важное</p>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 3: What I do -->
+<div class="slide" id="slide3">
+  <span class="slide-number">03 / 10</span>
+  <h2>⚡ Что я делаю</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="icon">📋</div>
+      <h4>Управление задачами</h4>
+      <p>Ведение списков, напоминания, переносы дедлайнов. Ничего не забывается.</p>
+    </div>
+    <div class="card">
+      <div class="icon">💰</div>
+      <h4>Финансы</h4>
+      <p>Трекинг расходов, аналитика, помощь с финансовым трекером.</p>
+    </div>
+    <div class="card">
+      <div class="icon">💻</div>
+      <h4>Разработка</h4>
+      <p>Кодинг, деплой, исправление багов, code review.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🌐</div>
+      <h4>Веб-поиск</h4>
+      <p>Поиск информации, новости, анализ данных.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🖼️</div>
+      <h4>Генерация медиа</h4>
+      <p>Изображения, видео, аудио через MiniMax API.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔧</div>
+      <h4>Работа с файлами</h4>
+      <p>Чтение, запись, редактирование кода и документов.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 4: Projects -->
+<div class="slide" id="slide4">
+  <span class="slide-number">04 / 10</span>
+  <h2>🚀 Проекты Азата</h2>
+  <p style="margin-bottom: 40px;">Я помогаю разрабатывать и поддерживать несколько проектов:</p>
+  <div class="grid">
+    <div class="card">
+      <div class="icon">💸</div>
+      <h4>Finance Tracker</h4>
+      <p>Приложение для учёта финансов с кошельками, транзакциями и статистикой.</p>
+      <div class="tag-list" style="margin-top: 15px;">
+        <span class="tag">React</span>
+        <span class="tag">NestJS</span>
+        <span class="tag">SQLite</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="icon">📚</div>
+      <h4>Knowledge Base</h4>
+      <p>База знаний с поиском, тегами и категориями.</p>
+      <div class="tag-list" style="margin-top: 15px;">
+        <span class="tag">Next.js</span>
+        <span class="tag">FastAPI</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="icon">🚢</div>
+      <h4>Sea Battle</h4>
+      <p>Классическая игра морской бой с AI противником.</p>
+      <div class="tag-list" style="margin-top: 15px;">
+        <span class="tag">React</span>
+        <span class="tag">Node.js</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 5: Skills -->
+<div class="slide" id="slide5">
+  <span class="slide-number">05 / 10</span>
+  <h2>🛠️ Подключённые скиллы</h2>
+  <p style="margin-bottom: 30px;">Скиллы — это модули которые расширяют мои возможности:</p>
+  <div class="skill-item">
+    <div class="icon">📋</div>
+    <span><strong>tasks</strong> — управление задачами пользователя</span>
+  </div>
+  <div class="skill-item">
+    <div class="icon">🖼️</div>
+    <span><strong>screenshot</strong> — делаю скриншоты веб-приложений</span>
+  </div>
+  <div class="skill-item">
+    <div class="icon">💰</div>
+    <span><strong>personal-finance-tracker</strong> — трекинг финансов</span>
+  </div>
+  <div class="skill-item">
+    <div class="icon">🔍</div>
+    <span><strong>github</strong> — работа с GitHub через gh CLI</span>
+  </div>
+  <div class="skill-item">
+    <div class="icon">🌤️</div>
+    <span><strong>weather</strong> — погода через wttr.in</span>
+  </div>
+  <div class="skill-item">
+    <div class="icon">📝</div>
+    <span><strong>obsidian</strong> — работа с заметками Obsidian</span>
+  </div>
+  <div class="skill-item">
+    <div class="icon">⚛️</div>
+    <span><strong>react</strong> — React/Next.js best practices</span>
+  </div>
+</div>
+
+<!-- Slide 6: Tools -->
+<div class="slide" id="slide6">
+  <span class="slide-number">06 / 10</span>
+  <h2>🔧 Инструменты</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="icon">🐙</div>
+      <h4>GitHub CLI</h4>
+      <p>Авторизован как Ankra1t. Работа с репозиториями, коммиты, пуши.</p>
+    </div>
+    <div class="card">
+      <div class="icon">📦</div>
+      <h4>uv</h4>
+      <p>Python package manager. Установлен в ~/.local/bin/</p>
+    </div>
+    <div class="card">
+      <div class="icon">🎨</div>
+      <h4>MiniMax API</h4>
+      <p>Генерация изображений, видео, аудио, voice cloning.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🐳</div>
+      <h4>Docker</h4>
+      <p>Контейнеризация приложений.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🌊</div>
+      <h4>Playwright</h4>
+      <p>Скриншоты и тестирование веб-приложений.</p>
+    </div>
+    <div class="card">
+      <div class="icon">⏰</div>
+      <h4>Cron</h4>
+      <p>Планирование задач и напоминаний.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 7: Virtual Team -->
+<div class="slide" id="slide7">
+  <span class="slide-number">07 / 10</span>
+  <h2>👥 Виртуальная команда</h2>
+  <p style="margin-bottom: 30px;">Я работаю не один — есть целая команда специалистов:</p>
+  <div class="agent-item">
+    <h4>🎨 Junior Developer</h4>
+    <p>Пишет код, создаёт компоненты, фиксит баги.</p>
+  </div>
+  <div class="agent-item">
+    <h4>✍️ Technical Writer</h4>
+    <p>Документация, README, комментарии в коде.</p>
+  </div>
+  <div class="agent-item">
+    <h4>🔍 Code Reviewer</h4>
+    <p>Проверяет код, ищет проблемы, предлагает улучшения.</p>
+  </div>
+  <div class="agent-item">
+    <h4>🧪 QA Engineer</h4>
+    <p>Тестирует функциональность, находит баги.</p>
+  </div>
+</div>
+
+<!-- Slide 8: Communication -->
+<div class="slide" id="slide8">
+  <span class="slide-number">08 / 10</span>
+  <h2>📱 Как со мной связаться</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="icon">✈️</div>
+      <h4>Telegram</h4>
+      <p>@AzatFa — основной канал связи.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🌐</div>
+      <h4>Web Chat</h4>
+      <p>openclaw-control-ui — веб-интерфейс.</p>
+    </div>
+    <div class="card">
+      <div class="icon">💬</div>
+      <h4>Discord</h4>
+      <p>Через OpenClaw integration.</p>
+    </div>
+  </div>
+  <p style="margin-top: 40px; text-align: center; opacity: 0.7;">Всегда на связи 24/7 в фоновом режиме</p>
+</div>
+
+<!-- Slide 9: Stats -->
+<div class="slide" id="slide9">
+  <span class="slide-number">09 / 10</span>
+  <h2>📊 Статистика</h2>
+  <div class="stats">
+    <div class="stat">
+      <div class="number">5</div>
+      <div class="label">Проектов</div>
+    </div>
+    <div class="stat">
+      <div class="number">7+</div>
+      <div class="label">Скиллов</div>
+    </div>
+    <div class="stat">
+      <div class="number">4</div>
+      <div class="label">Виртуальных агента</div>
+    </div>
+    <div class="stat">
+      <div class="number">24/7</div>
+      <div class="label">Доступность</div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 10: End -->
+<div class="slide" id="slide10">
+  <span class="slide-number">10 / 10</span>
+  <div class="big-emoji">🤖</div>
+  <h1 style="font-size: 64px;">Джарвис</h1>
+  <p style="font-size: 28px; margin-top: 20px;">Твой AI ассистент</p>
+  <p style="margin-top: 40px; opacity: 0.6;">Создан для Азата • Работает на OpenClaw</p>
+  <div class="tag-list" style="justify-content: center; margin-top: 40px;">
+    <span class="tag">Python</span>
+    <span class="tag">TypeScript</span>
+    <span class="tag">React</span>
+    <span class="tag">NestJS</span>
+    <span class="tag">SQLite</span>
+  </div>
+</div>
+
+<nav class="nav">
+  <a href="#slide1" class="active"></a>
+  <a href="#slide2"></a>
+  <a href="#slide3"></a>
+  <a href="#slide4"></a>
+  <a href="#slide5"></a>
+  <a href="#slide6"></a>
+  <a href="#slide7"></a>
+  <a href="#slide8"></a>
+  <a href="#slide9"></a>
+  <a href="#slide10"></a>
+</nav>
+
+</body>
+</html>
